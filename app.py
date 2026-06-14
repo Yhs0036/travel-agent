@@ -4,6 +4,9 @@ from datetime import date
 
 import streamlit as st
 
+from render import build_plan_markdown
+from travel_input import build_prompt, calculate_trip_days
+
 # ---- 页面配置 ----
 st.set_page_config(
     page_title="智能旅行助手",
@@ -51,33 +54,6 @@ def get_planner():
     return TripPlanner(llm)
 
 
-# ---- 辅助: 构建 prompt ----
-def build_prompt(
-    city: str,
-    start_date: date,
-    end_date: date,
-    transport: list[str],
-    hotel_type: str,
-    preferences: list[str],
-    extra: str,
-) -> str:
-    days = (end_date - start_date).days
-    parts = [
-        f"{city}{days}日游",
-        f"{start_date.strftime('%Y年%m月%d日')}-{end_date.strftime('%Y年%m月%d日')}",
-    ]
-    if preferences:
-        parts.append(f"喜欢{'、'.join(preferences)}")
-    if hotel_type:
-        parts.append(f"住宿偏好{hotel_type}")
-    if transport:
-        parts.append(f"交通方式偏好{'、'.join(transport)}")
-    if extra.strip():
-        parts.append(f"额外要求: {extra.strip()}")
-    parts.append("中等预算")
-    return "，".join(parts)
-
-
 # ---- 辅助: 转换流式事件 ----
 _SILENCE_NAMES = {"maps_weather", "maps_text_search", "maps_search_detail",
                    "maps_direction_walking", "maps_direction_driving",
@@ -112,7 +88,7 @@ with st.sidebar:
         end_date = st.date_input("📅 结束日期", value=date.today())
 
     if start_date and end_date and end_date >= start_date:
-        trip_days = (end_date - start_date).days
+        trip_days = calculate_trip_days(start_date, end_date)
         st.info(f"📌 共计 **{trip_days}** 天")
     elif end_date < start_date:
         st.error("结束日期不能早于开始日期")
@@ -354,55 +330,7 @@ if plan is not None:
     st.markdown("---")
     st.markdown("##### 📥 导出计划")
 
-    def _build_markdown(p):
-        md = f"# 🌴 {p.get('city', '')}旅行计划\n\n"
-        md += f"**日期:** {p.get('start_date', '')} ~ {p.get('end_date', '')}\n\n"
-
-        md += "## 🌤️ 天气预报\n\n"
-        for w in p.get("weather_info", []):
-            md += (
-                f"- {w.get('date', '')[-5:]}: "
-                f"{w.get('day_weather', '')}/{w.get('night_weather', '')}  "
-                f"{w.get('day_temp', '')}°C~{w.get('night_temp', '')}°C  "
-                f"{w.get('wind_direction', '')}{w.get('wind_power', '')}\n"
-            )
-
-        md += "\n## 📅 每日行程\n\n"
-        for day in p.get("days", []):
-            idx = day.get("day_index", 0) + 1
-            md += f"### Day {idx} — {day.get('date', '')[-5:]}  {day.get('description', '')}\n\n"
-            h = day.get("hotel", {})
-            if h.get("name"):
-                md += f"- **住宿:** {h['name']}  ★{h.get('rating', '')}  ¥{h.get('estimated_cost', 0)}/晚  |  {h.get('address', '')}\n"
-            md += f"- **交通:** {day.get('transportation', '')}\n"
-            for a in day.get("attractions", []):
-                t = "免费" if a.get("ticket_price", 0) == 0 else f"¥{a.get('ticket_price', 0)}"
-                md += f"  - **{a.get('name', '')}** ({a.get('category', '')})  ⏱️{a.get('visit_duration', 0)}分钟  {t}  |  {a.get('address', '')}\n"
-            for m in day.get("meals", []):
-                mt = {"breakfast": "早餐", "lunch": "午餐", "dinner": "晚餐"}
-                md += f"  - {mt.get(m.get('type', ''), '餐')}: {m.get('name', '')}  ¥{m.get('estimated_cost', 0)}\n"
-            md += "\n"
-
-        b = p.get("budget", {})
-        if b:
-            md += "## 💰 预算汇总\n\n"
-            md += f"| 项目 | 金额 |\n|------|------|\n"
-            md += f"| 景点门票 | ¥{b.get('total_attractions', 0):,} |\n"
-            md += f"| 酒店住宿 | ¥{b.get('total_hotels', 0):,} |\n"
-            md += f"| 餐饮美食 | ¥{b.get('total_meals', 0):,} |\n"
-            md += f"| 交通出行 | ¥{b.get('total_transportation', 0):,} |\n"
-            md += f"| **总计** | **¥{b.get('total', 0):,}** |\n"
-
-        sug = p.get("overall_suggestions", "")
-        if sug:
-            md += "\n## 💡 旅行建议\n\n"
-            for tip in sug.replace("；", ";").split(";"):
-                tip = tip.strip()
-                if tip:
-                    md += f"- {tip}\n"
-        return md
-
-    md_content = _build_markdown(plan)
+    md_content = build_plan_markdown(plan)
     st.download_button(
         label="📄 下载 Markdown",
         data=md_content,

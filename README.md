@@ -58,6 +58,9 @@ python Agent.py
 
 # Web 模式（Streamlit 图形界面）
 streamlit run app.py
+
+# API + 静态前端
+uvicorn api.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
 ---
@@ -391,6 +394,15 @@ python Agent.py --no-stream  # 非流式输出（功能保留）
 
 ### 1. 环境准备
 
+推荐使用 `uv` 安装依赖：
+
+```bash
+cd travel-agent
+uv sync
+```
+
+也可以使用 pip：
+
 ```bash
 # 创建虚拟环境
 conda create -n Agent python=3.12
@@ -398,7 +410,7 @@ conda activate Agent
 
 # 安装依赖
 pip install langchain langchain-community langchain-mcp-adapters
-pip install streamlit python-dotenv dashscope
+pip install streamlit python-dotenv dashscope fastapi "uvicorn[standard]"
 ```
 
 ### 2. 配置 API Key
@@ -414,13 +426,21 @@ DASHSCOPE_API_KEY=your_dashscope_api_key_here
 ### 3. 运行
 
 ```bash
-cd Agent
-
 # CLI 模式
-python Agent.py
+uv run python Agent.py
 
 # Web 模式
-streamlit run app.py
+uv run streamlit run app.py
+
+# FastAPI + 静态前端
+uv run uvicorn api.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+FastAPI 启动后访问：
+
+```text
+http://127.0.0.1:8000
+http://127.0.0.1:8000/docs
 ```
 
 ### 4. 使用
@@ -428,6 +448,16 @@ streamlit run app.py
 **CLI 模式**：修改 `Agent.py` 中 `main()` 函数的 `user_input` 变量
 
 **Web 模式**：在侧边栏填写目的地、日期、偏好，点击「开始规划」
+
+**API 前端**：访问 `http://127.0.0.1:8000`，填写旅行参数后生成计划。
+
+### 5. 运行测试
+
+```bash
+uv run pytest
+```
+
+测试会覆盖旅行参数构造、JSON 解析、配置加载、MCP 工具分组和 FastAPI 接口，不会真实调用大模型或高德 MCP 服务。
 
 ---
 

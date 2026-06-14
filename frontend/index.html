@@ -1,0 +1,936 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>智能旅行助手</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --panel: #ffffff;
+      --panel-soft: #f8fafc;
+      --line: #d9e2ef;
+      --line-strong: #bcc8d8;
+      --text: #172033;
+      --muted: #637083;
+      --brand: #1f6feb;
+      --brand-dark: #1557b7;
+      --teal: #0f766e;
+      --amber: #b45309;
+      --green: #15803d;
+      --red: #b42318;
+      --shadow: 0 18px 48px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(244, 247, 251, 0.96)),
+        #f4f7fb;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+
+    button, input, select, textarea { font: inherit; }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 380px minmax(0, 1fr);
+    }
+
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      border-right: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.94);
+      padding: 24px;
+    }
+
+    main {
+      min-width: 0;
+      padding: 28px;
+    }
+
+    h1, h2, h3, p { margin: 0; }
+
+    h1 {
+      font-size: 26px;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+
+    h2 {
+      font-size: 18px;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    h3 {
+      font-size: 15px;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .brand-block {
+      display: grid;
+      gap: 10px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      display: inline-grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      background: #e8f0ff;
+      color: var(--brand-dark);
+      font-weight: 800;
+      flex: 0 0 auto;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: fit-content;
+      border: 1px solid #b8e2db;
+      border-radius: 999px;
+      padding: 5px 9px;
+      background: #ecfdf8;
+      color: #0f766e;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+      color: #283548;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 11px 12px;
+      color: var(--text);
+      background: #fff;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(31, 111, 235, 0.13);
+    }
+
+    .two-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .group {
+      display: grid;
+      gap: 10px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 7px 11px;
+      background: #fff;
+      color: #2d3b4f;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chip:has(input:checked) {
+      border-color: #8fb6ff;
+      background: #eef5ff;
+      color: var(--brand-dark);
+    }
+
+    .chip input {
+      width: 14px;
+      height: 14px;
+      margin: 0;
+      accent-color: var(--brand);
+    }
+
+    .primary {
+      width: 100%;
+      border: 0;
+      border-radius: 8px;
+      padding: 13px 14px;
+      margin-top: 4px;
+      background: var(--brand);
+      color: #fff;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .primary:hover { background: var(--brand-dark); }
+    .primary:active { transform: translateY(1px); }
+    .primary:disabled { opacity: 0.58; cursor: wait; transform: none; }
+
+    .shell {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 18px;
+      align-items: start;
+      margin-bottom: 20px;
+    }
+
+    .eyebrow {
+      margin-bottom: 8px;
+      color: var(--teal);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .summary-title {
+      font-size: 28px;
+      line-height: 1.18;
+      letter-spacing: 0;
+    }
+
+    .download {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      padding: 10px 14px;
+      background: #fff;
+      color: var(--brand-dark);
+      font-weight: 800;
+      text-decoration: none;
+      white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+    }
+
+    .overview {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .scene {
+      min-height: 220px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background:
+        linear-gradient(135deg, rgba(31, 111, 235, 0.10), rgba(15, 118, 110, 0.09)),
+        #fff;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+
+    .scene-map {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(90deg, rgba(216, 226, 239, 0.55) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(216, 226, 239, 0.55) 1px, transparent 1px);
+      background-size: 46px 46px;
+    }
+
+    .route {
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      top: 26%;
+      height: 52%;
+      border: 3px solid rgba(31, 111, 235, 0.42);
+      border-left: 0;
+      border-bottom: 0;
+      border-radius: 0 80px 0 0;
+      transform: skewX(-10deg);
+    }
+
+    .pin {
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      background: var(--brand);
+      box-shadow: 0 10px 22px rgba(31, 111, 235, 0.28);
+    }
+
+    .pin::after {
+      content: "";
+      position: absolute;
+      inset: 9px;
+      border-radius: 50%;
+      background: #fff;
+    }
+
+    .pin-a { left: 11%; top: 60%; }
+    .pin-b { right: 16%; top: 23%; background: var(--teal); }
+
+    .scene-card {
+      position: absolute;
+      left: 20px;
+      bottom: 18px;
+      max-width: 320px;
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      border-radius: 8px;
+      padding: 14px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 12px 34px rgba(15, 23, 42, 0.12);
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .metric {
+      min-height: 104px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      background: #fff;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.05);
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .metric strong {
+      display: block;
+      margin-top: 8px;
+      font-size: 22px;
+      line-height: 1.15;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 12px 34px rgba(15, 23, 42, 0.045);
+    }
+
+    .empty {
+      min-height: 230px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      color: var(--muted);
+      background: #fff;
+    }
+
+    .status-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .status-pill {
+      border: 1px solid #b8e2db;
+      background: #ecfdf8;
+      color: #0f766e;
+      border-radius: 999px;
+      padding: 7px 11px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .raw {
+      white-space: pre-wrap;
+      color: #334155;
+      font-size: 14px;
+      line-height: 1.75;
+      max-height: 260px;
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 13px;
+      background: var(--panel-soft);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    .mini-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      background: #fff;
+    }
+
+    .weather-card {
+      background: #f0f9ff;
+      border-color: #bae6fd;
+    }
+
+    .budget-card {
+      background: #fff7ed;
+      border-color: #fed7aa;
+    }
+
+    .budget-card.total {
+      background: #eef5ff;
+      border-color: #bfdbfe;
+    }
+
+    .day-card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+      background: #fff;
+      margin-top: 12px;
+    }
+
+    .day-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 5px 9px;
+      background: #eef5ff;
+      color: var(--brand-dark);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .hotel-row {
+      display: grid;
+      gap: 4px;
+      margin-bottom: 12px;
+      padding: 12px;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+    }
+
+    .attractions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .meal-line {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      color: #334155;
+      line-height: 1.7;
+    }
+
+    .error {
+      border-color: #fecaca;
+      background: #fef2f2;
+      color: var(--red);
+    }
+
+    .notice {
+      border-color: #fed7aa;
+      background: #fff7ed;
+      color: var(--amber);
+    }
+
+    @media (max-width: 1020px) {
+      .app { grid-template-columns: 1fr; }
+      aside {
+        position: static;
+        height: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .overview { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 680px) {
+      aside, main { padding: 18px; }
+      .topbar { grid-template-columns: 1fr; }
+      .two-cols { grid-template-columns: 1fr; }
+      .metrics { grid-template-columns: 1fr; }
+      .download { width: 100%; }
+      .summary-title { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <div class="brand-block">
+        <div class="brand-row">
+          <div>
+            <div class="eyebrow">AI Travel Planner</div>
+            <h1>智能旅行助手</h1>
+          </div>
+          <div class="brand-mark">AI</div>
+        </div>
+        <p class="muted">Multi-Agent 编排高德地图 MCP，生成天气、景点、酒店、路线和预算。</p>
+        <span class="tag">FastAPI + 静态前端</span>
+      </div>
+
+      <form id="planForm" class="form-grid">
+        <label class="field">
+          目的地城市
+          <input id="city" name="city" placeholder="例如：烟台" required />
+        </label>
+
+        <div class="two-cols">
+          <label class="field">
+            开始日期
+            <input id="startDate" name="startDate" type="date" required />
+          </label>
+          <label class="field">
+            结束日期
+            <input id="endDate" name="endDate" type="date" required />
+          </label>
+        </div>
+
+        <label class="field">
+          住宿偏好
+          <select id="hotelType" name="hotelType">
+            <option value="">不限</option>
+            <option selected>中档型酒店</option>
+            <option>经济型酒店</option>
+            <option>豪华型酒店</option>
+            <option>民宿/客栈</option>
+            <option>青年旅舍</option>
+          </select>
+        </label>
+
+        <div class="group">
+          <h3>交通方式</h3>
+          <div class="chips" data-group="transport">
+            <label class="chip"><input type="checkbox" value="公共交通" checked />公共交通</label>
+            <label class="chip"><input type="checkbox" value="步行" checked />步行</label>
+            <label class="chip"><input type="checkbox" value="自驾" />自驾</label>
+            <label class="chip"><input type="checkbox" value="打车/网约车" />打车/网约车</label>
+          </div>
+        </div>
+
+        <div class="group">
+          <h3>旅行偏好</h3>
+          <div class="chips" data-group="preferences">
+            <label class="chip"><input type="checkbox" value="自然风光" checked />自然风光</label>
+            <label class="chip"><input type="checkbox" value="历史文化" checked />历史文化</label>
+            <label class="chip"><input type="checkbox" value="美食探店" />美食探店</label>
+            <label class="chip"><input type="checkbox" value="休闲度假" />休闲度假</label>
+            <label class="chip"><input type="checkbox" value="艺术展览" />艺术展览</label>
+          </div>
+        </div>
+
+        <label class="field">
+          额外要求
+          <textarea id="extra" name="extra" placeholder="可选，例如：靠近地铁、亲子友好、不要太赶"></textarea>
+        </label>
+
+        <button id="submitBtn" class="primary" type="submit">生成旅行计划</button>
+      </form>
+    </aside>
+
+    <main>
+      <div class="shell">
+        <div class="topbar">
+          <div>
+            <div class="eyebrow">Plan Workspace</div>
+            <h2 id="resultTitle" class="summary-title">旅行计划</h2>
+            <p id="resultSubtitle" class="muted">填写左侧参数后开始生成。</p>
+          </div>
+          <a id="downloadBtn" class="download" download="旅行计划.md">下载 Markdown</a>
+        </div>
+
+        <div class="overview" id="overview">
+          <section class="scene">
+            <div class="scene-map"></div>
+            <div class="route"></div>
+            <div class="pin pin-a"></div>
+            <div class="pin pin-b"></div>
+            <div class="scene-card">
+              <h2 id="sceneTitle">等待生成行程</h2>
+              <p id="sceneHint" class="muted">填写左侧信息后，点击生成旅行计划。</p>
+            </div>
+          </section>
+          <section class="metrics">
+            <div class="metric"><span>目的城市</span><strong id="previewCity">未填写</strong></div>
+            <div class="metric"><span>行程天数</span><strong id="previewDays">待选择</strong></div>
+            <div class="metric"><span>交通偏好</span><strong id="previewTransport">公共交通</strong></div>
+            <div class="metric"><span>住宿预算</span><strong id="previewHotel">中档型</strong></div>
+          </section>
+        </div>
+
+        <section id="message" class="panel empty">
+          <div>等待生成旅行计划</div>
+        </section>
+
+        <section id="statusSection" class="panel" style="display:none">
+          <h2>规划过程</h2>
+          <div id="statusList" class="status-list"></div>
+        </section>
+
+        <section id="rawSection" class="panel" style="display:none">
+          <h2>生成文本</h2>
+          <div id="rawOutput" class="raw"></div>
+        </section>
+
+        <div id="planRoot"></div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const form = document.querySelector("#planForm");
+    const submitBtn = document.querySelector("#submitBtn");
+    const message = document.querySelector("#message");
+    const statusSection = document.querySelector("#statusSection");
+    const statusList = document.querySelector("#statusList");
+    const rawSection = document.querySelector("#rawSection");
+    const rawOutput = document.querySelector("#rawOutput");
+    const planRoot = document.querySelector("#planRoot");
+    const resultTitle = document.querySelector("#resultTitle");
+    const resultSubtitle = document.querySelector("#resultSubtitle");
+    const downloadBtn = document.querySelector("#downloadBtn");
+    const sceneTitle = document.querySelector("#sceneTitle");
+    const sceneHint = document.querySelector("#sceneHint");
+    const previewCity = document.querySelector("#previewCity");
+    const previewDays = document.querySelector("#previewDays");
+    const previewTransport = document.querySelector("#previewTransport");
+    const previewHotel = document.querySelector("#previewHotel");
+
+    const today = new Date();
+    const afterTwoDays = new Date(today);
+    afterTwoDays.setDate(today.getDate() + 2);
+    document.querySelector("#startDate").value = toDateInput(today);
+    document.querySelector("#endDate").value = toDateInput(afterTwoDays);
+
+    let rawBuffer = "";
+    let markdownBuffer = "";
+    let downloadUrl = "";
+
+    function toDateInput(value) {
+      return value.toISOString().slice(0, 10);
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function checkedValues(group) {
+      return Array.from(document.querySelectorAll(`[data-group="${group}"] input:checked`))
+        .map((input) => input.value);
+    }
+
+    function inclusiveDays(start, end) {
+      if (!start || !end) return 0;
+      const startTime = new Date(`${start}T00:00:00`).getTime();
+      const endTime = new Date(`${end}T00:00:00`).getTime();
+      if (Number.isNaN(startTime) || Number.isNaN(endTime)) return 0;
+      return Math.max(1, Math.round((endTime - startTime) / 86400000) + 1);
+    }
+
+    function refreshPreview() {
+      const payload = payloadFromForm();
+      const days = inclusiveDays(payload.start_date, payload.end_date);
+      sceneTitle.textContent = payload.city ? `${payload.city}旅行计划` : "等待生成行程";
+      sceneHint.textContent = payload.city
+        ? "右侧会在生成后展示天气、每日路线、预算和旅行建议。"
+        : "填写左侧信息后，点击生成旅行计划。";
+      previewCity.textContent = payload.city || "未填写";
+      previewDays.textContent = days ? `${days} 天` : "待选择";
+      previewTransport.textContent = payload.transport[0] || "不限";
+      previewHotel.textContent = payload.hotel_type ? payload.hotel_type.replace("酒店", "") : "不限";
+    }
+
+    function resetView() {
+      rawBuffer = "";
+      markdownBuffer = "";
+      if (downloadUrl) URL.revokeObjectURL(downloadUrl);
+      downloadUrl = "";
+      downloadBtn.style.display = "none";
+      downloadBtn.removeAttribute("href");
+      message.style.display = "grid";
+      message.className = "panel empty";
+      message.textContent = "正在生成旅行计划...";
+      statusSection.style.display = "none";
+      rawSection.style.display = "none";
+      statusList.innerHTML = "";
+      rawOutput.textContent = "";
+      planRoot.innerHTML = "";
+      resultTitle.textContent = "旅行计划";
+      resultSubtitle.textContent = "AI 正在调用工具并整理结果。";
+    }
+
+    function payloadFromForm() {
+      return {
+        city: document.querySelector("#city").value.trim(),
+        start_date: document.querySelector("#startDate").value,
+        end_date: document.querySelector("#endDate").value,
+        transport: checkedValues("transport"),
+        hotel_type: document.querySelector("#hotelType").value || null,
+        preferences: checkedValues("preferences"),
+        extra: document.querySelector("#extra").value.trim() || null,
+      };
+    }
+
+    function addStatus(text) {
+      statusSection.style.display = "block";
+      const pill = document.createElement("span");
+      pill.className = "status-pill";
+      pill.textContent = text;
+      statusList.appendChild(pill);
+    }
+
+    function addToken(text) {
+      rawSection.style.display = "block";
+      rawBuffer += text;
+      rawOutput.textContent = rawBuffer;
+    }
+
+    function setError(text) {
+      message.style.display = "block";
+      message.className = "panel error";
+      message.textContent = text;
+      resultSubtitle.textContent = "生成失败，请检查配置或稍后重试。";
+    }
+
+    function setMarkdown(markdown, city) {
+      if (!markdown) return;
+      markdownBuffer = markdown;
+      downloadUrl = URL.createObjectURL(new Blob([markdownBuffer], { type: "text/markdown;charset=utf-8" }));
+      downloadBtn.href = downloadUrl;
+      downloadBtn.download = `${city || "旅行"}_旅行计划.md`;
+      downloadBtn.style.display = "inline-flex";
+    }
+
+    function renderPlan(plan) {
+      if (!plan) {
+        message.style.display = "block";
+        message.className = "panel notice";
+        message.textContent = "未解析到结构化 JSON，已保留生成文本。";
+        return;
+      }
+
+      message.style.display = "none";
+      resultTitle.textContent = `${plan.city || ""}旅行计划`;
+      resultSubtitle.textContent = `${plan.start_date || ""} ~ ${plan.end_date || ""}`;
+
+      const weather = Array.isArray(plan.weather_info) ? plan.weather_info : [];
+      const days = Array.isArray(plan.days) ? plan.days : [];
+      const budget = plan.budget || {};
+      const suggestions = plan.overall_suggestions || "";
+
+      let html = "";
+      if (weather.length) {
+        html += `<section class="panel"><h2>天气预报</h2><div class="grid">`;
+        for (const item of weather) {
+          html += `<div class="mini-card weather-card">
+            <strong>${escapeHtml((item.date || "").slice(-5))}</strong><br />
+            ${escapeHtml(item.day_weather || "?")} / ${escapeHtml(item.night_weather || "?")}<br />
+            ${escapeHtml(item.day_temp ?? "?")}°C ~ ${escapeHtml(item.night_temp ?? "?")}°C<br />
+            <span class="muted">${escapeHtml(item.wind_direction || "")}${escapeHtml(item.wind_power || "")}</span>
+          </div>`;
+        }
+        html += `</div></section>`;
+      }
+
+      if (days.length) {
+        html += `<section class="panel"><h2>每日行程</h2>`;
+        for (const day of days) {
+          const hotel = day.hotel || {};
+          const attractions = Array.isArray(day.attractions) ? day.attractions : [];
+          const meals = Array.isArray(day.meals) ? day.meals : [];
+          html += `<div class="day-card">
+            <div class="day-head">
+              <div>
+                <h3>Day ${Number(day.day_index ?? 0) + 1} ${escapeHtml((day.date || "").slice(-5))}</h3>
+                <p class="muted">${escapeHtml(day.description || "")}</p>
+              </div>
+              <span class="badge">${escapeHtml(day.transportation || "交通待定")}</span>
+            </div>`;
+          if (hotel.name) {
+            html += `<div class="hotel-row">
+              <strong>住宿：${escapeHtml(hotel.name)} · ★${escapeHtml(hotel.rating || "-")} · ¥${escapeHtml(hotel.estimated_cost ?? 0)}/晚</strong>
+              <span class="muted">${escapeHtml(hotel.address || "")}</span>
+            </div>`;
+          }
+          if (attractions.length) {
+            html += `<div class="attractions">`;
+            for (const attraction of attractions) {
+              const ticket = Number(attraction.ticket_price || 0) === 0 ? "免费" : `¥${escapeHtml(attraction.ticket_price)}`;
+              html += `<div class="mini-card">
+                <strong>${escapeHtml(attraction.name || "?")}</strong><br />
+                <span class="muted">${escapeHtml(attraction.category || "")} · ${escapeHtml(attraction.visit_duration || 0)}分钟 · ${ticket}</span><br />
+                <span class="muted">${escapeHtml(attraction.address || "")}</span>
+              </div>`;
+            }
+            html += `</div>`;
+          }
+          if (meals.length) {
+            html += `<div class="meal-line"><strong>餐饮：</strong>${meals.map((meal) => `${escapeHtml(meal.name || "?")} ¥${escapeHtml(meal.estimated_cost ?? 0)}`).join("；")}</div>`;
+          }
+          html += `</div>`;
+        }
+        html += `</section>`;
+      }
+
+      if (Object.keys(budget).length) {
+        html += `<section class="panel"><h2>预算汇总</h2><div class="grid">
+          <div class="mini-card budget-card"><span class="muted">景点门票</span><br /><strong>¥${escapeHtml(budget.total_attractions ?? 0)}</strong></div>
+          <div class="mini-card budget-card"><span class="muted">酒店住宿</span><br /><strong>¥${escapeHtml(budget.total_hotels ?? 0)}</strong></div>
+          <div class="mini-card budget-card"><span class="muted">餐饮美食</span><br /><strong>¥${escapeHtml(budget.total_meals ?? 0)}</strong></div>
+          <div class="mini-card budget-card"><span class="muted">交通出行</span><br /><strong>¥${escapeHtml(budget.total_transportation ?? 0)}</strong></div>
+          <div class="mini-card budget-card total"><span class="muted">总计</span><br /><strong>¥${escapeHtml(budget.total ?? 0)}</strong></div>
+        </div></section>`;
+      }
+
+      if (suggestions) {
+        html += `<section class="panel"><h2>旅行建议</h2><p class="muted">${escapeHtml(suggestions)}</p></section>`;
+      }
+
+      planRoot.innerHTML = html;
+    }
+
+    async function handleSubmit(event) {
+      event.preventDefault();
+      const payload = payloadFromForm();
+      if (!payload.city) {
+        setError("请输入目的地城市。");
+        return;
+      }
+      if (payload.end_date < payload.start_date) {
+        setError("结束日期不能早于开始日期。");
+        return;
+      }
+
+      resetView();
+      submitBtn.disabled = true;
+
+      try {
+        const response = await fetch("/api/plan/stream", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (!response.ok || !response.body) {
+          const text = await response.text();
+          throw new Error(text || `HTTP ${response.status}`);
+        }
+
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder("utf-8");
+        let buffer = "";
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split("\n");
+          buffer = lines.pop() || "";
+          for (const line of lines) {
+            if (!line.trim()) continue;
+            const event = JSON.parse(line);
+            if (event.type === "status") addStatus(event.content);
+            if (event.type === "token") addToken(event.content);
+            if (event.type === "error") setError(event.message);
+            if (event.type === "final") {
+              renderPlan(event.plan);
+              setMarkdown(event.markdown, event.plan && event.plan.city);
+              resultSubtitle.textContent = event.plan ? "生成完成" : "生成完成，但未解析出结构化结果";
+            }
+          }
+        }
+      } catch (error) {
+        setError(error.message || "请求失败");
+      } finally {
+        submitBtn.disabled = false;
+      }
+    }
+
+    form.addEventListener("input", refreshPreview);
+    form.addEventListener("change", refreshPreview);
+    form.addEventListener("submit", handleSubmit);
+    refreshPreview();
+  </script>
+</body>
+</html>
